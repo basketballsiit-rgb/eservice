@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NPC E-Service Portal — บริการออนไลน์สถานศึกษา</title>
+  <meta name="description" content="ระบบบริการออนไลน์สถานศึกษา NPC E-Service สะดวก รวดเร็ว ทุกที่ทุกเวลา">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  :root {
+    --primary: #1a3a6b;
+    --primary-light: #2558a8;
+    --accent: #e8a020;
+    --accent-light: #f5c14e;
+    --success: #1a7a4a;
+    --bg: #f4f6fa;
+    --white: #ffffff;
+    --text: #1e2a3a;
+    --text-muted: #5a6a7e;
+    --border: #d1dbe8;
+    --card-bg: #ffffff;
+    --sidebar-bg: #12294f;
+    --nav-h: 64px;
+  }
+
+  body { font-family: 'Sarabun', 'Noto Sans Thai', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; }
+
+  /* ===== NAV ===== */
+  .nav {
+    height: var(--nav-h); background: var(--primary);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; position: sticky; top: 0; z-index: 100;
+    border-bottom: 3px solid var(--accent);
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; }
+  .nav-logo {
+    width: 40px; height: 40px; background: var(--accent);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px; color: var(--primary);
+  }
+  .nav-title { color: #fff; font-weight: 700; font-size: 18px; line-height: 1.2; }
+  .nav-sub { color: #aac4e8; font-size: 11px; font-weight: 400; }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .nav-btn {
+    padding: 7px 16px; border-radius: 8px; border: none; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 500; transition: all .18s;
+  }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; }
+  .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+  .btn-accent { background: var(--accent); color: var(--primary); }
+  .btn-accent:hover { background: var(--accent-light); }
+  .nav-user { color: #aac4e8; font-size: 13px; }
+
+  /* ===== TABS ===== */
+  .tabs { display: flex; background: var(--primary); border-bottom: 1px solid rgba(255,255,255,0.1); padding: 0 28px; }
+  .tab {
+    padding: 10px 20px; color: #aac4e8; font-size: 13px; font-weight: 500;
+    cursor: pointer; border-bottom: 3px solid transparent; transition: all .18s;
+  }
+  .tab:hover { color: #fff; }
+  .tab.active { color: #fff; border-bottom-color: var(--accent); }
+
+  /* ===== VIEWS ===== */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 60%, #1e6ab0 100%);
+    padding: 48px 28px 40px; text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 20px);
+  }
+  .hero-badge {
+    display: inline-block; background: var(--accent); color: var(--primary);
+    font-size: 11px; font-weight: 700; padding: 4px 14px; border-radius: 20px;
+    margin-bottom: 14px; letter-spacing: .5px;
+  }
+  .hero h1 { color: #fff; font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+  .hero p { color: #aac4e8; font-size: 14px; max-width: 480px; margin: 0 auto 20px; }
+  .search-box {
+    display: flex; max-width: 460px; margin: 0 auto;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 12px; overflow: hidden; backdrop-filter: blur(8px);
+  }
+  .search-box input {
+    flex: 1; background: none; border: none; padding: 12px 16px;
+    color: #fff; font-family: inherit; font-size: 14px; outline: none;
+  }
+  .search-box input::placeholder { color: rgba(255,255,255,0.5); }
+  .search-box button {
+    background: var(--accent); border: none; padding: 12px 20px; cursor: pointer;
+    color: var(--primary); font-size: 16px; transition: background .18s;
+  }
+  .search-box button:hover { background: var(--accent-light); }
+
+  /* ===== ANNOUNCE ===== */
+  .announce-bar {
+    background: #fff7e0; border-bottom: 1px solid #f0d080; padding: 10px 28px;
+    display: flex; align-items: center; gap: 10px; font-size: 13px; color: #7a5500;
+  }
+  .announce-badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+
+  /* ===== MAIN CONTENT ===== */
+  .main { padding: 28px; max-width: 900px; margin: 0 auto; }
+
+  .section-title {
+    font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::before { content: ''; width: 4px; height: 18px; background: var(--accent); border-radius: 2px; }
+
+  /* ===== SERVICE GRID ===== */
+  .service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-bottom: 32px; }
+  .service-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 14px; text-align: center; cursor: pointer; transition: all .2s;
+    text-decoration: none; color: inherit; position: relative; overflow: hidden;
+  }
+  .service-card:hover { border-color: var(--primary-light); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(26,58,107,0.12); }
+  .service-card.new::after {
+    content: 'ใหม่'; position: absolute; top: 8px; right: 8px;
+    background: var(--accent); color: var(--primary); font-size: 10px; font-weight: 700;
+    padding: 2px 6px; border-radius: 4px;
+  }
+  .svc-icon {
+    width: 52px; height: 52px; border-radius: 14px; margin: 0 auto 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+  }
+  .svc-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .svc-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+
+  .ic-blue { background: #e8f0fc; }
+  .ic-green { background: #e6f5ec; }
+  .ic-amber { background: #fef3e2; }
+  .ic-red { background: #fde8e8; }
+  .ic-purple { background: #ede8fc; }
+  .ic-teal { background: #e2f5f0; }
+  .ic-rose { background: #fde8ef; }
+  .ic-indigo { background: #eaeef8; }
+
+  /* ===== QUICK LINKS ===== */
+  .quick-row { display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+  .quick-link {
+    flex: 1; min-width: 120px; background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 10px;
+    cursor: pointer; transition: all .18s; text-decoration: none; color: inherit;
+  }
+  .quick-link:hover { border-color: var(--primary-light); background: #f0f4ff; }
+  .ql-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .ql-text { font-size: 13px; font-weight: 600; }
+  .ql-count { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+
+  /* ===== FOOTER ===== */
+  .footer { background: var(--primary); color: #aac4e8; text-align: center; padding: 18px; font-size: 12px; margin-top: 32px; }
+  .footer strong { color: #fff; }
+
+  /* ===== ADMIN LAYOUT ===== */
+  .admin-layout { display: flex; min-height: calc(100vh - var(--nav-h) - 42px); }
+  .sidebar {
+    width: 220px; background: var(--sidebar-bg); padding: 20px 0; flex-shrink: 0;
+  }
+  .sidebar-section { padding: 6px 16px 4px; font-size: 10px; color: #4a6a9a; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-top: 10px; }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 20px;
+    color: #8aaace; font-size: 13px; cursor: pointer; transition: all .15s;
+  }
+  .sidebar-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .sidebar-item.active { background: var(--primary-light); color: #fff; border-left: 3px solid var(--accent); }
+  .sidebar-icon { font-size: 16px; width: 18px; }
+
+  .admin-content { flex: 1; padding: 24px; background: var(--bg); }
+  .admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .admin-header h2 { font-size: 20px; font-weight: 700; color: var(--text); }
+  .btn-primary {
+    background: var(--primary); color: #fff; border: none; padding: 9px 18px;
+    border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background .18s; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { background: var(--primary-light); }
+
+  /* ===== STAT CARDS ===== */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .stat-value { font-size: 26px; font-weight: 700; color: var(--primary); }
+  .stat-change { font-size: 11px; color: var(--success); margin-top: 2px; }
+
+  /* ===== TABLE ===== */
+  .table-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .table-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .table-toolbar h3 { font-size: 15px; font-weight: 700; }
+  .table-actions { display: flex; gap: 8px; }
+  .btn-sm {
+    padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border);
+    font-family: inherit; font-size: 12px; cursor: pointer; background: #fff; color: var(--text);
+    transition: all .15s;
+  }
+  .btn-sm:hover { background: #f0f4ff; border-color: var(--primary-light); }
+  .btn-danger { background: #fde8e8; border-color: #f0a0a0; color: #c02020; }
+  .btn-danger:hover { background: #fcc; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f7f9fc; font-size: 12px; font-weight: 700; color: var(--text-muted); text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 16px; border-bottom: 1px solid #f0f3f8; font-size: 13px; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f7f9ff; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px;
+    border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+  .badge-active { background: #e6f5ec; color: #1a7a4a; }
+  .badge-inactive { background: #f0f3f8; color: #5a6a7e; }
+  .badge-soon { background: #fff7e0; color: #7a5500; }
+
+  .svc-row-icon { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; vertical-align: middle; margin-right: 8px; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 200; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; padding: 28px; width: 500px; max-width: 96vw;
+    max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal-title { font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .modal-close { cursor: pointer; color: var(--text-muted); font-size: 20px; background: none; border: none; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; display: block; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 9px 13px; border: 1px solid var(--border); border-radius: 8px;
+    font-family: inherit; font-size: 14px; color: var(--text); outline: none; transition: border .15s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--primary-light); }
+  .form-textarea { min-height: 80px; resize: vertical; }
+  .form-row { display: flex; gap: 12px; }
+  .form-row .form-group { flex: 1; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .btn-cancel { background: #fff; border: 1px solid var(--border); color: var(--text); padding: 9px 18px; border-radius: 8px; font-family: inherit; font-size: 13px; cursor: pointer; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--primary);
+    color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    z-index: 999; opacity: 0; transform: translateY(10px); transition: all .3s;
+    display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { background: var(--success); }
+
+  /* ===== ANNOUNCEMENTS ADMIN ===== */
+  .announce-list { display: flex; flex-direction: column; gap: 10px; }
+  .announce-item {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .announce-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .announce-title { font-size: 14px; font-weight: 600; }
+  .announce-meta { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .announce-actions { margin-left: auto; display: flex; gap: 6px; }
+
+  /* ===== LOGIN ===== */
+  .login-wrap {
+    min-height: calc(100vh - var(--nav-h) - 42px); display: flex;
+    align-items: center; justify-content: center; background: var(--bg);
+  }
+  .login-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    padding: 36px 32px; width: 360px; box-shadow: 0 8px 32px rgba(26,58,107,0.1);
+  }
+  .login-icon { width: 56px; height: 56px; background: var(--primary); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 16px; }
+  .login-title { text-align: center; font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .login-sub { text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+  .login-divider { text-align: center; font-size: 11px; color: var(--text-muted); margin: 12px 0; }
+
+  .color-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<h2 class="sr-only">NPC E-Service Portal — เว็บไซต์บริการออนไลน์สถานศึกษา มีหน้าบ้านและหลังบ้านสำหรับจัดการระบบ</h2>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">NPC</div>
+    <div>
+      <div class="nav-title">NPC E-Service</div>
+      <div class="nav-sub">ระบบบริการออนไลน์สถานศึกษา</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <span class="nav-user" id="nav-user-info">ยินดีต้อนรับ</span>
+    <button class="nav-btn btn-ghost" onclick="showView('home')">หน้าหลัก</button>
+    <button class="nav-btn btn-accent" id="admin-btn" onclick="showView('login')">🔐 ผู้ดูแลระบบ</button>
+  </div>
+</nav>
+
+<!-- TABS -->
+<div class="tabs" id="main-tabs">
+  <div class="tab active" onclick="showView('home'); setTab(this)">🏠 หน้าหลัก</div>
+  <div class="tab" onclick="showView('services'); setTab(this)">📋 บริการทั้งหมด</div>
+  <div class="tab" onclick="showView('contact'); setTab(this)">📞 ติดต่อเรา</div>
+</div>
+
+<!-- ===== HOME VIEW ===== -->
+<div class="view active" id="view-home">
+  <div class="hero">
+    <div class="hero-badge">🎓 NPC E-Service</div>
+    <h1>บริการออนไลน์ครบวงจร</h1>
+    <p>เข้าถึงระบบบริการต่าง ๆ ของสถานศึกษาได้ที่นี่ในที่เดียว สะดวก รวดเร็ว ทุกที่ทุกเวลา</p>
+    <div class="search-box">
+      <input type="text" placeholder="ค้นหาบริการที่ต้องการ..." id="search-input" oninput="filterServices()" />
+      <button>🔍</button>
+    </div>
+  </div>
+
+  <div class="announce-bar">
+    <span class="announce-badge">ประกาศ</span>
+    <span>📢 ระบบลงทะเบียนออนไลน์เปิดให้บริการแล้ว ประจำภาคเรียนที่ 1/2568 ตั้งแต่วันที่ 1 พฤษภาคม 2568</span>
+  </div>
+
+  <div class="main">
+    <div class="section-title">บริการยอดนิยม</div>
+    <div class="service-grid" id="service-grid"></div>
+
+    <div class="section-title">ลิงก์ด่วน</div>
+    <div class="quick-row">
+      <a class="quick-link" href="#" onclick="return false;">
+        <span class="ql-dot" style="background:#2558a8"></span>
+        <span class="ql-text">ตารางเรียน</span>
+        <span class="ql-count">→</span>
+      </a>
+      <a class="quick-link" href="#" onclick="return false;">
+        <span class="ql-dot" style="background:#1a7a4a"></span>
+        <span class="ql-text">ผลการเรียน</span>
+        <span class="ql-count">→</span>
+      </a>
+      <a class="quick-link" href="#" onclick="return false;">
+        <span class="ql-dot" style="background:#e8a020"></span>
+        <span class="ql-text">ค่าเทอม/ชำระเงิน</span>
+        <span class="ql-count">→</span>
+      </a>
+      <a class="quick-link" href="#" onclick="return false;">
+        <span class="ql-dot" style="background:#c02060"></span>
+        <span class="ql-text">คำร้องออนไลน์</span>
+        <span class="ql-count">→</span>
+      </a>
+    </div>
+
+    <div class="section-title">ประกาศ / ข่าวสาร</div>
+    <div class="announce-list" id="announce-list-public"></div>
+  </div>
+
+  <div class="footer">
+    <strong>วิทยาลัย / NPC</strong> — ระบบ E-Service | สงวนลิขสิทธิ์ © 2568
+  </div>
+</div>
+
+<!-- ===== SERVICES VIEW ===== -->
+<div class="view" id="view-services">
+  <div class="main">
+    <div class="section-title">บริการทั้งหมด</div>
+    <div class="service-grid" id="service-grid-all"></div>
+  </div>
+</div>
+
+<!-- ===== CONTACT VIEW ===== -->
+<div class="view" id="view-contact">
+  <div class="main">
+    <div class="section-title">ติดต่อเรา</div>
+    <div style="background:#fff; border: 1px solid var(--border); border-radius:12px; padding:24px;">
+      <p style="font-size:15px; margin-bottom:12px;">📍 <strong>ที่อยู่:</strong> สถานศึกษา NPC</p>
+      <p style="font-size:15px; margin-bottom:12px;">📞 <strong>โทรศัพท์:</strong> 0-xxxx-xxxx</p>
+      <p style="font-size:15px; margin-bottom:12px;">📧 <strong>อีเมล:</strong> info@npc.ac.th</p>
+      <p style="font-size:15px;">🕐 <strong>เวลาทำการ:</strong> จันทร์–ศุกร์ 08:30–16:30 น.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOGIN VIEW ===== -->
+<div class="view" id="view-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-icon">🔐</div>
+      <div class="login-title">เข้าสู่ระบบ</div>
+      <div class="login-sub">สำหรับผู้ดูแลระบบ NPC E-Service</div>
+      <div class="form-group">
+        <label class="form-label">ชื่อผู้ใช้</label>
+        <input class="form-input" type="text" id="login-user" placeholder="admin" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">รหัสผ่าน</label>
+        <input class="form-input" type="password" id="login-pass" placeholder="••••••••" />
+      </div>
+      <button class="btn-primary" style="width:100%; justify-content:center; padding:11px;" onclick="doLogin()">
+        เข้าสู่ระบบ
+      </button>
+      <div class="login-divider">demo: admin / admin1234</div>
+      <button class="btn-cancel" style="width:100%; text-align:center; margin-top:6px;" onclick="showView('home')">← กลับหน้าหลัก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN VIEW ===== -->
+<div class="view" id="view-admin">
+  <div class="admin-layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section">จัดการระบบ</div>
+      <div class="sidebar-item active" id="sb-services" onclick="adminTab('services')">
+        <span class="sidebar-icon">📋</span> จัดการบริการ
+      </div>
+      <div class="sidebar-item" id="sb-announce" onclick="adminTab('announce')">
+        <span class="sidebar-icon">📢</span> จัดการประกาศ
+      </div>
+      <div class="sidebar-section">ระบบ</div>
+      <div class="sidebar-item" id="sb-settings" onclick="adminTab('settings')">
+        <span class="sidebar-icon">⚙️</span> ตั้งค่าระบบ
+      </div>
+      <div class="sidebar-item" onclick="doLogout()" style="margin-top:auto; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 20px;">
+        <span class="sidebar-icon">🚪</span> ออกจากระบบ
+      </div>
+    </div>
+
+    <!-- ADMIN CONTENT -->
+    <div class="admin-content">
+
+      <!-- STATS -->
+      <div class="stat-grid" id="admin-stats">
+        <div class="stat-card">
+          <div class="stat-label">บริการทั้งหมด</div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-change">ระบบเชื่อมต่อ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">เปิดใช้งาน</div>
+          <div class="stat-value" id="stat-active">0</div>
+          <div class="stat-change" style="color: var(--success);">✓ Active</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">ประกาศ</div>
+          <div class="stat-value" id="stat-announce">0</div>
+          <div class="stat-change">รายการ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">เวอร์ชัน</div>
+          <div class="stat-value" style="font-size:18px;">v1.0</div>
+          <div class="stat-change">NPC E-Service</div>
+        </div>
+      </div>
+
+      <!-- SERVICES PANEL -->
+      <div id="admin-panel-services">
+        <div class="table-card">
+          <div class="table-toolbar">
+            <h3>จัดการบริการ</h3>
+            <div class="table-actions">
+              <button class="btn-sm btn-primary" onclick="openModal('add')">+ เพิ่มบริการใหม่</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>ชื่อบริการ</th>
+                <th>หมวดหมู่</th>
+                <th>สถานะ</th>
+                <th>URL</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ANNOUNCE PANEL -->
+      <div id="admin-panel-announce" style="display:none;">
+        <div class="admin-header">
+          <h2>จัดการประกาศ</h2>
+          <button class="btn-primary" onclick="openAnnounceModal()">+ เพิ่มประกาศ</button>
+        </div>
+        <div class="announce-list" id="admin-announce-list"></div>
+      </div>
+
+      <!-- SETTINGS PANEL -->
+      <div id="admin-panel-settings" style="display:none;">
+        <div class="admin-header"><h2>ตั้งค่าระบบ</h2></div>
+        <div class="table-card" style="padding:24px;">
+          <div class="form-group">
+            <label class="form-label">ชื่อสถานศึกษา</label>
+            <input class="form-input" value="วิทยาลัย NPC" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">ชื่อระบบ</label>
+            <input class="form-input" value="NPC E-Service" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">ปีการศึกษา</label>
+            <input class="form-input" value="2568" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">ข้อความประกาศด่านหน้า</label>
+            <textarea class="form-textarea">ระบบลงทะเบียนออนไลน์เปิดให้บริการแล้ว ประจำภาคเรียนที่ 1/2568</textarea>
+          </div>
+          <button class="btn-primary" onclick="showToast('บันทึกการตั้งค่าสำเร็จ', 'success')">💾 บันทึกการตั้งค่า</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL ADD/EDIT SERVICE ===== -->
+<div class="modal-overlay" id="modal-service">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-title-text">เพิ่มบริการใหม่</span>
+      <button class="modal-close" onclick="closeModal('modal-service')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">ชื่อบริการ *</label>
+        <input class="form-input" id="f-name" placeholder="เช่น ระบบลงทะเบียน" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">ไอคอน (Emoji)</label>
+        <input class="form-input" id="f-icon" placeholder="📋" style="font-size:20px;" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">คำอธิบาย</label>
+      <input class="form-input" id="f-desc" placeholder="อธิบายบริการโดยย่อ" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">URL เชื่อมต่อ *</label>
+      <input class="form-input" id="f-url" placeholder="https://example.com/system" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">หมวดหมู่</label>
+        <select class="form-select" id="f-cat">
+          <option>วิชาการ</option>
+          <option>การเงิน</option>
+          <option>บุคลากร</option>
+          <option>นักศึกษา</option>
+          <option>ทั่วไป</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">สีไอคอน</label>
+        <select class="form-select" id="f-color">
+          <option value="ic-blue">น้ำเงิน</option>
+          <option value="ic-green">เขียว</option>
+          <option value="ic-amber">เหลือง</option>
+          <option value="ic-red">แดง</option>
+          <option value="ic-purple">ม่วง</option>
+          <option value="ic-teal">เขียวอมฟ้า</option>
+          <option value="ic-rose">ชมพู</option>
+          <option value="ic-indigo">คราม</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">สถานะ</label>
+        <select class="form-select" id="f-status">
+          <option value="active">เปิดใช้งาน</option>
+          <option value="inactive">ปิดใช้งาน</option>
+          <option value="soon">เร็วๆ นี้</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">แสดงในหน้าหลัก</label>
+        <select class="form-select" id="f-featured">
+          <option value="yes">แสดง</option>
+          <option value="no">ไม่แสดง</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-service')">ยกเลิก</button>
+      <button class="btn-primary" onclick="saveService()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL ANNOUNCE ===== -->
+<div class="modal-overlay" id="modal-announce">
+  <div class="modal">
+    <div class="modal-title">
+      <span>เพิ่มประกาศ</span>
+      <button class="modal-close" onclick="closeModal('modal-announce')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">หัวข้อประกาศ *</label>
+      <input class="form-input" id="a-title" placeholder="หัวข้อประกาศ" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">รายละเอียด</label>
+      <textarea class="form-textarea" id="a-detail" placeholder="รายละเอียดประกาศ"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">วันที่</label>
+        <input class="form-input" id="a-date" type="date" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">ประเภท</label>
+        <select class="form-select" id="a-type">
+          <option value="#2558a8">ข้อมูล</option>
+          <option value="#1a7a4a">สำเร็จ</option>
+          <option value="#e8a020">แจ้งเตือน</option>
+          <option value="#c02020">สำคัญ</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-announce')">ยกเลิก</button>
+      <button class="btn-primary" onclick="saveAnnounce()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ <span id="toast-msg"></span></div>
+
+<script>
+let services = [
+  { id:1, name:'ระบบลงทะเบียน', icon:'📋', desc:'ลงทะเบียนวิชาเรียนออนไลน์', url:'#', cat:'วิชาการ', color:'ic-blue', status:'active', featured:'yes', isNew:false },
+  { id:2, name:'ตรวจสอบผลการเรียน', icon:'📊', desc:'ดูเกรดและผลการศึกษา', url:'#', cat:'วิชาการ', color:'ic-green', status:'active', featured:'yes', isNew:false },
+  { id:3, name:'ชำระค่าเทอม', icon:'💳', desc:'ชำระค่าธรรมเนียมออนไลน์', url:'#', cat:'การเงิน', color:'ic-amber', status:'active', featured:'yes', isNew:false },
+  { id:4, name:'คำร้องออนไลน์', icon:'📝', desc:'ยื่นคำร้องต่าง ๆ', url:'#', cat:'นักศึกษา', color:'ic-purple', status:'active', featured:'yes', isNew:true },
+  { id:5, name:'ระบบห้องสมุด', icon:'📚', desc:'สืบค้นและยืมหนังสือ', url:'#', cat:'ทั่วไป', color:'ic-teal', status:'active', featured:'yes', isNew:false },
+  { id:6, name:'E-Learning', icon:'💻', desc:'เรียนออนไลน์', url:'#', cat:'วิชาการ', color:'ic-indigo', status:'active', featured:'yes', isNew:false },
+  { id:7, name:'ระบบทุนการศึกษา', icon:'🎓', desc:'สมัครและติดตามทุน', url:'#', cat:'นักศึกษา', color:'ic-rose', status:'soon', featured:'yes', isNew:true },
+  { id:8, name:'HR ระบบบุคลากร', icon:'👥', desc:'สำหรับเจ้าหน้าที่', url:'#', cat:'บุคลากร', color:'ic-red', status:'active', featured:'no', isNew:false },
+];
+
+let announces = [
+  { id:1, title:'เปิดรับสมัครนักศึกษาใหม่ ปีการศึกษา 2568', detail:'รับสมัครตั้งแต่บัดนี้ – 30 เม.ย. 2568', date:'2025-04-01', type:'#2558a8' },
+  { id:2, title:'ระบบลงทะเบียนออนไลน์เปิดแล้ว', detail:'ภาคเรียนที่ 1/2568 เปิดลงทะเบียนตั้งแต่ 1 พ.ค. 2568', date:'2025-05-01', type:'#1a7a4a' },
+  { id:3, title:'แจ้งปิดปรับปรุงระบบชำระเงิน', detail:'วันเสาร์ที่ 10 พ.ค. 2568 เวลา 00:00 – 06:00 น.', date:'2025-05-08', type:'#e8a020' },
+];
+
+let editId = null;
+let isLoggedIn = false;
+
+function renderServices() {
+  const featured = services.filter(s => s.featured === 'yes');
+  renderGrid('service-grid', featured);
+  renderGrid('service-grid-all', services);
+  updateStats();
+  renderAdminTable();
+  renderAnnouncePublic();
+  renderAdminAnnounce();
+}
+
+function renderGrid(id, list) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = list.map(s => `
+    <a class="service-card ${s.isNew ? 'new' : ''}" href="${s.url}" onclick="return false;" title="${s.name}">
+      <div class="svc-icon ${s.color}">${s.icon}</div>
+      <div class="svc-name">${s.name}</div>
+      <div class="svc-desc">${s.desc}</div>
+    </a>
+  `).join('');
+}
+
+function renderAdminTable() {
+  const tb = document.getElementById('admin-table-body');
+  if (!tb) return;
+  tb.innerHTML = services.map(s => `
+    <tr>
+      <td>
+        <span class="svc-row-icon ${s.color}">${s.icon}</span>${s.name}
+      </td>
+      <td>${s.cat}</td>
+      <td><span class="badge badge-${s.status}">${s.status === 'active' ? '● เปิด' : s.status === 'soon' ? '◎ เร็วๆนี้' : '○ ปิด'}</span></td>
+      <td style="color:var(--text-muted); font-size:12px;">${s.url.length > 28 ? s.url.slice(0,28)+'…' : s.url}</td>
+      <td>
+        <button class="btn-sm" onclick="openModal('edit',${s.id})">✏️ แก้ไข</button>
+        <button class="btn-sm btn-danger" onclick="deleteService(${s.id})">🗑️ ลบ</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderAnnouncePublic() {
+  const el = document.getElementById('announce-list-public');
+  if (!el) return;
+  el.innerHTML = announces.map(a => `
+    <div class="announce-item">
+      <div class="announce-dot" style="background:${a.type}"></div>
+      <div>
+        <div class="announce-title">${a.title}</div>
+        <div class="announce-meta">${a.detail} &nbsp;|&nbsp; ${a.date}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAdminAnnounce() {
+  const el = document.getElementById('admin-announce-list');
+  if (!el) return;
+  el.innerHTML = announces.map(a => `
+    <div class="announce-item">
+      <div class="announce-dot" style="background:${a.type}"></div>
+      <div>
+        <div class="announce-title">${a.title}</div>
+        <div class="announce-meta">${a.detail} &nbsp;|&nbsp; ${a.date}</div>
+      </div>
+      <div class="announce-actions">
+        <button class="btn-sm btn-danger" onclick="deleteAnnounce(${a.id})">🗑️ ลบ</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = services.length;
+  document.getElementById('stat-active').textContent = services.filter(s=>s.status==='active').length;
+  document.getElementById('stat-announce').textContent = announces.length;
+}
+
+function filterServices() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const filtered = services.filter(s => s.featured==='yes' && (s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q)));
+  renderGrid('service-grid', filtered);
+}
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+}
+
+function setTab(el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function adminTab(tab) {
+  document.querySelectorAll('[id^="admin-panel-"]').forEach(p => p.style.display = 'none');
+  document.getElementById('admin-panel-'+tab).style.display = 'block';
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  document.getElementById('sb-'+tab).classList.add('active');
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value;
+  const p = document.getElementById('login-pass').value;
+  if (u === 'admin' && p === 'admin1234') {
+    isLoggedIn = true;
+    document.getElementById('nav-user-info').textContent = '👤 admin';
+    document.getElementById('admin-btn').textContent = '⚙️ จัดการระบบ';
+    document.getElementById('admin-btn').onclick = () => showView('admin');
+    showView('admin');
+    renderServices();
+    showToast('เข้าสู่ระบบสำเร็จ', 'success');
+  } else {
+    showToast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+  }
+}
+
+function doLogout() {
+  isLoggedIn = false;
+  document.getElementById('nav-user-info').textContent = 'ยินดีต้อนรับ';
+  document.getElementById('admin-btn').textContent = '🔐 ผู้ดูแลระบบ';
+  document.getElementById('admin-btn').onclick = () => showView('login');
+  showView('home');
+  showToast('ออกจากระบบแล้ว');
+}
+
+function openModal(mode, id) {
+  editId = null;
+  if (mode === 'edit' && id) {
+    editId = id;
+    const s = services.find(x => x.id === id);
+    document.getElementById('f-name').value = s.name;
+    document.getElementById('f-icon').value = s.icon;
+    document.getElementById('f-desc').value = s.desc;
+    document.getElementById('f-url').value = s.url;
+    document.getElementById('f-cat').value = s.cat;
+    document.getElementById('f-color').value = s.color;
+    document.getElementById('f-status').value = s.status;
+    document.getElementById('f-featured').value = s.featured;
+    document.getElementById('modal-title-text').textContent = 'แก้ไขบริการ';
+  } else {
+    ['f-name','f-icon','f-desc','f-url'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('modal-title-text').textContent = 'เพิ่มบริการใหม่';
+  }
+  document.getElementById('modal-service').classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function saveService() {
+  const name = document.getElementById('f-name').value.trim();
+  const url = document.getElementById('f-url').value.trim();
+  if (!name || !url) { showToast('กรุณากรอกชื่อบริการและ URL'); return; }
+  const obj = {
+    id: editId || (Date.now()),
+    name, url,
+    icon: document.getElementById('f-icon').value || '🔗',
+    desc: document.getElementById('f-desc').value,
+    cat: document.getElementById('f-cat').value,
+    color: document.getElementById('f-color').value,
+    status: document.getElementById('f-status').value,
+    featured: document.getElementById('f-featured').value,
+    isNew: !editId,
+  };
+  if (editId) {
+    const i = services.findIndex(s => s.id === editId);
+    services[i] = obj;
+    showToast('แก้ไขบริการสำเร็จ', 'success');
+  } else {
+    services.push(obj);
+    showToast('เพิ่มบริการสำเร็จ', 'success');
+  }
+  closeModal('modal-service');
+  renderServices();
+}
+
+function deleteService(id) {
+  services = services.filter(s => s.id !== id);
+  renderServices();
+  showToast('ลบบริการแล้ว');
+}
+
+function openAnnounceModal() {
+  document.getElementById('a-title').value = '';
+  document.getElementById('a-detail').value = '';
+  document.getElementById('a-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('modal-announce').classList.add('open');
+}
+
+function saveAnnounce() {
+  const title = document.getElementById('a-title').value.trim();
+  if (!title) { showToast('กรุณากรอกหัวข้อประกาศ'); return; }
+  announces.unshift({
+    id: Date.now(),
+    title,
+    detail: document.getElementById('a-detail').value,
+    date: document.getElementById('a-date').value,
+    type: document.getElementById('a-type').value,
+  });
+  closeModal('modal-announce');
+  renderServices();
+  showToast('เพิ่มประกาศสำเร็จ', 'success');
+}
+
+function deleteAnnounce(id) {
+  announces = announces.filter(a => a.id !== id);
+  renderServices();
+  showToast('ลบประกาศแล้ว');
+}
+
+let toastTimer;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.className = 'toast show' + (type === 'success' ? ' success' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+renderServices();
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafc;
+  --foreground: #1e293b;
+}
+
+html[data-theme="newyear"] {
+  --background: #faf8f5;
+  --foreground: #1e293b;
+}
+
+body {
+  background: var(--background);
+  min-height: 100vh;
+  color: var(--foreground);
+  font-family: 'Kanit', sans-serif;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* Custom premium scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+html[data-theme="newyear"] ::-webkit-scrollbar-track {
+  background: #f5efe6;
+}
+html[data-theme="newyear"] ::-webkit-scrollbar-thumb {
+  background: #d6c3a3;
+}
+html[data-theme="newyear"] ::-webkit-scrollbar-thumb:hover {
+  background: #b89b6a;
+}
+
+/* Smooth fade animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Glassmorphism custom style */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* New Year Theme subtle animations */
+@keyframes nyFireworkPulse {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes nyTwinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes nyFloatSpark {
+  0% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-38px);
+    opacity: 0;
+  }
+}
+
+.ny-firework {
+  animation: nyFireworkPulse 4.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ny-firework-delay-1 {
+  animation-delay: 1.4s;
+}
+
+.ny-firework-delay-2 {
+  animation-delay: 2.7s;
+}
+
+.ny-twinkle {
+  animation: nyTwinkle 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ny-spark {
+  animation: nyFloatSpark 6.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-firework,
+  .ny-twinkle,
+  .ny-spark {
+    animation: none !important;
+    opacity: 0.45;
+  }
+}
