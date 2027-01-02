@@ -12,6 +12,11 @@ export default function BackendAdminPage() {
   const [loading, setLoading] = useState(true);
   const [dbError, setDbError] = useState(false);
 
+  // Global Portal Open/Close State
+  const [portalClosed, setPortalClosed] = useState(false);
+  const [portalMessage, setPortalMessage] = useState('ระบบปิดให้บริการชั่วคราว ขออภัยในความไม่สะดวก');
+  const [togglingPortal, setTogglingPortal] = useState(false);
+
   // Reviews Modal State
   const [selectedReviewService, setSelectedReviewService] = useState(null);
   const [reviewsList, setReviewsList] = useState([]);
@@ -33,7 +38,10 @@ export default function BackendAdminPage() {
     try {
       setLoading(true);
       setDbError(false);
-      const res = await fetch('/api/services');
+      const [res, settingsRes] = await Promise.all([
+        fetch('/api/services'),
+        fetch('/api/settings'),
+      ]);
       if (res.ok) {
         const data = await res.json();
         if (data.dbError) {
@@ -46,6 +54,11 @@ export default function BackendAdminPage() {
             setFormData((prev) => ({ ...prev, department_id: data.departments[0].id }));
           }
         }
+      }
+      if (settingsRes.ok) {
+        const sData = await settingsRes.json();
+        setPortalClosed(Boolean(sData.portalClosed));
+        if (sData.message) setPortalMessage(sData.message);
       }
     } catch (err) {
       console.error('Error fetching admin data:', err);
@@ -239,6 +252,85 @@ export default function BackendAdminPage() {
     }
   };
 
+  // Toggle Global Portal Access (Open / Close Homepage)
+  const handleTogglePortal = async () => {
+    const nextClosed = !portalClosed;
+
+    if (nextClosed) {
+      const { value: customMsg, isConfirmed } = await Swal.fire({
+        title: 'ยืนยันการปิดหน้าแรกทั้งหมด?',
+        html: `
+          <div class="text-left mt-2">
+            <p class="text-xs text-slate-600 mb-3">
+              เมื่อปิดใช้งาน ผู้ใช้ทั่วไปจะไม่สามารถมองเห็นหรือเข้าถึงระบบงานใดๆ จากหน้าแรกได้ (ส่วนหน้าจัดการหลังบ้าน <code>/backend</code> ยังคงเข้าใช้งานได้ตามปกติ)
+            </p>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ข้อความแจ้งเตือนบนหน้าแรก</label>
+            <textarea id="swal-portal-msg" rows="3" class="w-full p-2.5 border border-slate-300 rounded-lg text-xs outline-none focus:border-rose-500">${portalMessage}</textarea>
+          </div>
+        `,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: '🔒 ยืนยันปิดหน้าแรก',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#e11d48',
+        preConfirm: () => {
+          const el = document.getElementById('swal-portal-msg');
+          return el ? el.value.trim() : portalMessage;
+        },
+      });
+
+      if (!isConfirmed) return;
+      await savePortalStatus(true, customMsg || portalMessage);
+    } else {
+      const result = await Swal.fire({
+        title: 'เปิดให้บริการหน้าแรกอีกครั้ง?',
+        text: 'ผู้ใช้ทั่วไปจะสามารถมองเห็นและเข้าถึงระบบงานทั้งหมดบนหน้าแรกได้ตามปกติ',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: '🔓 เปิดใช้งานหน้าแรก',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#10b981',
+      });
+
+      if (!result.isConfirmed) return;
+      await savePortalStatus(false, portalMessage);
+    }
+  };
+
+  const savePortalStatus = async (closed, message) => {
+    setTogglingPortal(true);
+    try {
+      const res = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ portalClosed: closed, message }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setPortalClosed(Boolean(data.portalClosed));
+        setPortalMessage(data.message);
+        Swal.fire({
+          icon: 'success',
+          title: closed ? 'ปิดหน้าแรกเรียบร้อยแล้ว' : 'เปิดใช้งานหน้าแรกเรียบร้อยแล้ว',
+          timer: 1500,
+          showConfirmButton: false,
+        });
+      } else {
+        throw new Error('Failed to update portal status');
+      }
+    } catch (err) {
+      console.error('Toggle portal error:', err);
+      Swal.fire({
+        icon: 'error',
+        title: 'เกิดข้อผิดพลาด',
+        text: 'ไม่สามารถเปลี่ยนสถานะหน้าแรกได้ในขณะนี้',
+        confirmButtonColor: '#ef4444',
+      });
+    } finally {
+      setTogglingPortal(false);
+    }
+  };
+
   // Get department name helper
   const getDeptName = (deptId) => {
     const d = departments.find((x) => x.id === deptId);
@@ -307,6 +399,56 @@ export default function BackendAdminPage() {
           </button>
         </div>
       )}
+
+      {/* Global Portal Open/Close Control Panel */}
+      <div className={`rounded-2xl p-5 mb-8 border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors ${
+        portalClosed
+          ? 'bg-rose-50/90 border-rose-200'
+          : 'bg-emerald-50/70 border-emerald-200'
+      }`}>
+        <div className="flex items-start sm:items-center gap-3.5">
+          <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0 shadow-xs ${
+            portalClosed ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'
+          }`}>
+            {portalClosed ? '🔒' : '🌐'}
+          </div>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-sm sm:text-base font-bold text-slate-800">
+                สถานะการเข้าถึงหน้าแรก (Portal Access)
+              </h2>
+              <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                portalClosed
+                  ? 'bg-rose-600 text-white'
+                  : 'bg-emerald-600 text-white'
+              }`}>
+                {portalClosed ? 'ปิดให้บริการชั่วคราว' : 'เปิดใช้งานปกติ'}
+              </span>
+            </div>
+            <p className="text-xs text-slate-600 mt-1">
+              {portalClosed
+                ? `ข้อความแจ้งเตือนปัจจุบัน: "${portalMessage}"`
+                : 'ผู้ใช้ทั่วไปสามารถเข้าถึงระบบงานทั้งหมดบนหน้าแรกได้ตามปกติ'}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          disabled={togglingPortal}
+          onClick={handleTogglePortal}
+          className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm cursor-pointer flex items-center gap-2 flex-shrink-0 disabled:opacity-60 ${
+            portalClosed
+              ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+              : 'bg-rose-600 hover:bg-rose-700 text-white'
+          }`}
+        >
+          {portalClosed ? (
+            <><span>🔓</span> เปิดใช้งานหน้าแรก</>
+          ) : (
+            <><span>🔒</span> ปิดหน้าแรกชั่วคราว</>
+          )}
+        </button>
+      </div>
 
       {/* Site Theme Management Panel */}
       <ThemeSettingsPanel />

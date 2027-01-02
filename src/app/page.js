@@ -20,6 +20,8 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [dbError, setDbError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [portalClosed, setPortalClosed] = useState(false);
+  const [portalClosedMessage, setPortalClosedMessage] = useState('ระบบปิดให้บริการชั่วคราว ขออภัยในความไม่สะดวก');
 
   const searchInputRef = useRef(null);
 
@@ -104,10 +106,17 @@ export default function HomePage() {
       setLoading(true);
       setDbError(false);
       setErrorMessage('');
-      const [servicesRes, statsRes] = await Promise.all([
+      const [settingsRes, servicesRes, statsRes] = await Promise.all([
+        fetch('/api/settings'),
         fetch('/api/services'),
         fetch('/api/stats'),
       ]);
+
+      if (settingsRes.ok) {
+        const sData = await settingsRes.json();
+        setPortalClosed(Boolean(sData.portalClosed));
+        if (sData.message) setPortalClosedMessage(sData.message);
+      }
 
       if (servicesRes.ok) {
         const data = await servicesRes.json();
@@ -186,6 +195,40 @@ export default function HomePage() {
     if (!fullName) return '';
     return fullName.replace(/^ฝ่าย/, '').trim();
   };
+
+  // If portal is globally closed by admin, block access to all systems on homepage
+  if (!loading && portalClosed) {
+    return (
+      <div className="min-h-[75vh] flex items-center justify-center px-4 py-16 animate-fadeIn">
+        <div className="max-w-lg w-full bg-white rounded-3xl border border-slate-200/90 shadow-xl p-8 sm:p-10 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto mb-5 shadow-xs">
+            <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-100 text-rose-700 mb-3">
+            ระบบปิดให้บริการชั่วคราว
+          </span>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-3">
+            ไม่สามารถเข้าใช้งานระบบได้ในขณะนี้
+          </h1>
+          <p className="text-sm text-slate-600 leading-relaxed mb-6">
+            {portalClosedMessage}
+          </p>
+          <div className="border-t border-slate-100 pt-5 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={fetchData}
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+            >
+              🔄 ตรวจสอบสถานะอีกครั้ง
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="pb-20 animate-fadeIn relative">

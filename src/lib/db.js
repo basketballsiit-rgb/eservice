@@ -81,13 +81,19 @@ export async function initDb() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
   `);
 
-  // Create Site Settings table (for theme and site-wide configuration)
+  // Create Site Settings table (for portal open/close toggle and theme configuration)
   await db.query(`
     CREATE TABLE IF NOT EXISTS site_settings (
       setting_key VARCHAR(100) PRIMARY KEY,
       setting_value TEXT NOT NULL,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `);
+
+  await db.query(`
+    INSERT IGNORE INTO site_settings (setting_key, setting_value) VALUES
+    ('portal_closed', '0'),
+    ('portal_closed_message', 'ระบบปิดให้บริการชั่วคราว ขออภัยในความไม่สะดวก')
   `);
 
   // Seed sample data if empty
